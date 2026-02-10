@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline Dynamic Text to Video + Speech</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Offline Dynamic Text-to-Video with Speech</h1>
+      <p>
+        Generate MP4 videos with spoken narration <strong>without internet</strong>.
+        Long scripts are split into chunks so you can generate hour-long videos.
+      </p>
+
+      <form id="generator-form">
+        <label for="text">Text</label>
+        <textarea id="text" name="text" rows="9" placeholder="Paste your full script here..." required></textarea>
+
+        <div class="row row-4">
+          <div>
+            <label for="voice_id">Voice</label>
+            <select id="voice_id" name="voice_id">
+              <option value="">Default system voice</option>
+              {% for voice in voices %}
+              <option value="{{ voice.id }}">{{ voice.name }} ({{ voice.id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="speech_rate">Speech rate</label>
+            <input type="number" id="speech_rate" name="speech_rate" value="170" min="80" max="280" />
+          </div>
+          <div>
+            <label for="fps">FPS</label>
+            <input type="number" id="fps" name="fps" value="24" min="8" max="60" />
+          </div>
+          <div>
+            <label for="width">Width</label>
+            <input type="number" id="width" name="width" value="1280" min="640" step="2" />
+          </div>
+        </div>
+
+        <div class="row row-2">
+          <div>
+            <label for="height">Height</label>
+            <input type="number" id="height" name="height" value="720" min="360" step="2" />
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn">Generate Offline Video</button>
+      </form>
+
+      <p id="status"></p>
+
+      <section id="result" class="hidden">
+        <h2>Generated Output</h2>
+        <video id="video" controls></video>
+        <a id="download-link" download>Download MP4</a>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('generator-form');
+      const statusEl = document.getElementById('status');
+      const result = document.getElementById('result');
+      const video = document.getElementById('video');
+      const downloadLink = document.getElementById('download-link');
+      const submitBtn = document.getElementById('submit-btn');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusEl.textContent = 'Generating offline... this can take time for long scripts.';
+        result.classList.add('hidden');
+        submitBtn.disabled = true;
+
+        try {
+          const formData = new FormData(form);
+          const response = await fetch('/generate', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || 'Failed to generate video.');
+          }
+
+          video.src = data.video_url;
+          downloadLink.href = data.video_url;
+          downloadLink.textContent = 'Download generated video';
+          result.classList.remove('hidden');
+          statusEl.textContent = `Done! Mode: ${data.mode}. Chunks: ${data.chunks}.`;
+        } catch (err) {
+          statusEl.textContent = err.message;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
