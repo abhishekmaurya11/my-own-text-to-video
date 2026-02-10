@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #0d1328;
+  color: #f4f7ff;
+}
+
+.container {
+  max-width: 980px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #2b3152;
+  border-radius: 14px;
+  background: #131a35;
+}
+
+textarea,
+input,
+select,
+button {
+  width: 100%;
+  margin-top: 0.35rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #2f3558;
+  background: #0f1325;
+  color: #f4f7ff;
+  box-sizing: border-box;
+}
+
+button {
+  background: #5a7aff;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.row {
+  display: grid;
+  gap: 1rem;
+}
+
+.row-4 {
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+}
+
+.row-2 {
+  grid-template-columns: 1fr;
+}
+
+#status {
+  color: #a8bbff;
+}
+
+#video {
+  width: 100%;
+  max-height: 520px;
+  margin-top: 0.5rem;
+  border-radius: 10px;
+}
+
+#download-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #a5d1ff;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .row-4 {
+    grid-template-columns: 1fr;
+  }
+}
